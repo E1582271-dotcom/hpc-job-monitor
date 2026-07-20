@@ -1,0 +1,33 @@
+# secrets — never commit
+*.key
+*.pem
+.env
+.env.local
+
+# Job-history databases. These hold REAL cluster telemetry for whoever runs the
+# monitor: job names, node names, log tails, remote home paths. Never commit
+# them and never `git add -f` them. data/.gitkeep preserves the directory.
+# Both suffixes are listed so renaming DEFAULT_DB can't quietly make the real
+# telemetry committable again.
+data/*.sqlite3
+data/*.db
+
+# frontend/demo.json IS committed on purpose — a fresh clone can open
+# frontend/index.html?demo with no tooling. CI re-bakes it before every deploy,
+# so the published copy can never go stale. See scripts/bake_demo.py.
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# editor / os
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

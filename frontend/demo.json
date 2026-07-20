@@ -1,0 +1,622 @@
+{
+  "captured_at": "2026-07-14T10:00:29Z",
+  "network": {
+    "wifi": {
+      "interface": "en0",
+      "active": true,
+      "ip": "192.0.2.137",
+      "ssid": "NUS"
+    },
+    "vpn": {
+      "adapter_hint": true,
+      "utun_interfaces": [
+        "utun5"
+      ],
+      "inferred": "connected",
+      "route": "vpn",
+      "route_label": "NUS VPN",
+      "nus_vpn_detected": true,
+      "nus_vpn_name": "vpn.nus.edu.sg",
+      "cisco_vpn": {
+        "provider": "Cisco Secure Client",
+        "connected": true,
+        "server": "vpn.nus.edu.sg",
+        "state": "Connected"
+      }
+    },
+    "interfaces": [
+      {
+        "name": "lo0",
+        "active": false,
+        "status": null,
+        "ip": null
+      },
+      {
+        "name": "en0",
+        "active": true,
+        "status": "active",
+        "ip": "192.0.2.137"
+      },
+      {
+        "name": "utun5",
+        "active": true,
+        "status": null,
+        "ip": null
+      }
+    ],
+    "vanda_dns": {
+      "ok": true,
+      "address": "137.132.1.1",
+      "demo": true
+    }
+  },
+  "vanda": {
+    "mode": "demo",
+    "conn": {
+      "host": "vanda",
+      "reachable": true,
+      "ssh": "demo",
+      "hostname": "vanda-demo",
+      "remote_user": "demo_user",
+      "note": "offline demo mode",
+      "error": null
+    },
+    "summary": {
+      "running": 2,
+      "queued": 0,
+      "completed": 0
+    },
+    "jobs": [
+      {
+        "id": "1215079.vanda",
+        "short_id": "1215079",
+        "name": "p3_invdesign",
+        "user": "demo_user",
+        "time_use": "01:14:22",
+        "state": "R",
+        "queue": "gpu",
+        "state_label": "running",
+        "raw": {
+          "Job_Id": "1215079.vanda",
+          "Job_Name": "p3_invdesign",
+          "Job_Owner": "demo_user@vanda",
+          "job_state": "R",
+          "queue": "gpu",
+          "resources_used.walltime": "01:14:22",
+          "Resource_List.walltime": "04:00:00",
+          "Output_Path": "vanda:/home/svu/demo_user/AI4SSB/project3_generative/p3_invdesign.o1215079",
+          "Variable_List": "BATCH=16,NBATCH=4,EHULL=0.1,TOP=5,CHEMSYS=Li-P-S"
+        },
+        "owner": "demo_user@vanda",
+        "output_path": "/home/svu/demo_user/AI4SSB/project3_generative/p3_invdesign.o1215079",
+        "resources_used": {
+          "walltime": "01:14:22"
+        },
+        "resource_list": {
+          "walltime": "04:00:00"
+        },
+        "variables": {
+          "BATCH": "16",
+          "NBATCH": "4",
+          "EHULL": "0.1",
+          "TOP": "5",
+          "CHEMSYS": "Li-P-S"
+        },
+        "profile": {
+          "project": "Project 3",
+          "kind": "inverse design",
+          "root": "~/AI4SSB/project3_generative"
+        },
+        "log_tail": "[pbs] host=cn-001 start=Tue Jul  7 10:12:08 +08 2026\n[pbs] BATCH=16 NBATCH=4 CHEMSYS=Li-P-S EHULL=0.1 TOP=5\n[gpu] True NVIDIA A40\n[pbs] === stage A: MatterGen generate ===\n[gen] copied MatterGen output -> /home/svu/demo_user/AI4SSB/project3_generative/data/mattergen_run\n[pbs] === stage B: MACE screen + project-1 score + rank ===\n[screen] 61 candidates, calc=mace, ehull cutoff 0.1 eV/atom\n\n",
+        "files": [
+          {
+            "path": "~/AI4SSB/project3_generative/data/generated/manifest.csv",
+            "expanded": "/home/svu/demo_user/AI4SSB/project3_generative/data/generated/manifest.csv",
+            "exists": true,
+            "size": 2450,
+            "mtime": "2026-07-07T02:20:00Z"
+          },
+          {
+            "path": "~/AI4SSB/project3_generative/data/screened.csv",
+            "expanded": "/home/svu/demo_user/AI4SSB/project3_generative/data/screened.csv",
+            "exists": false,
+            "size": null,
+            "mtime": null
+          },
+          {
+            "path": "~/AI4SSB/project3_generative/data/p3_runs.json",
+            "expanded": "/home/svu/demo_user/AI4SSB/project3_generative/data/p3_runs.json",
+            "exists": false,
+            "size": null,
+            "mtime": null
+          }
+        ],
+        "stage": {
+          "label": "Scoring candidates",
+          "progress": 82,
+          "health": "ok"
+        },
+        "walltime_seconds": 14400,
+        "elapsed_seconds": 4462,
+        "remaining_seconds": 9938
+      },
+      {
+        "id": "1218362.vanda",
+        "short_id": "1218362",
+        "name": "w11_li20si3p_600",
+        "user": "demo_user",
+        "time_use": "00:36:05",
+        "state": "R",
+        "queue": "gpu",
+        "state_label": "running",
+        "raw": {
+          "Job_Id": "1218362.vanda",
+          "Job_Name": "w11_li20si3p_600",
+          "Job_Owner": "demo_user@vanda",
+          "job_state": "R",
+          "queue": "gpu",
+          "resources_used.walltime": "00:36:05",
+          "Resource_List.walltime": "24:00:00",
+          "Output_Path": "vanda:/home/svu/demo_user/AI4SSB/project2_mlip_md/w11_li20si3p_600.o1218362",
+          "Variable_List": "LEAD=li20si3p3s23cl,TEMPS=600,STEPS=150000,EQUILIB=10000"
+        },
+        "owner": "demo_user@vanda",
+        "output_path": "/home/svu/demo_user/AI4SSB/project2_mlip_md/w11_li20si3p_600.o1218362",
+        "resources_used": {
+          "walltime": "00:36:05"
+        },
+        "resource_list": {
+          "walltime": "24:00:00"
+        },
+        "variables": {
+          "LEAD": "li20si3p3s23cl",
+          "TEMPS": "600",
+          "STEPS": "150000",
+          "EQUILIB": "10000"
+        },
+        "profile": {
+          "project": "Project 2",
+          "kind": "lead MD",
+          "root": "~/AI4SSB/project2_mlip_md"
+        },
+        "log_tail": "[pbs] host=cn-011 start=Tue Jul  7 10:44:03 +08 2026\n[pbs] LEAD=li20si3p3s23cl TEMPS=600 STEPS=150000 EQUILIB=10000\n[gpu] True NVIDIA A40\n[02] cell: Cl4Li80P12S92Si12  200 atoms  a=10.224 A  (lead_li20si3p3s23cl.cif)\n[02] === mace ===  loading potential (first run downloads weights) ...\n[02] mace @ 600 K -> data/traj_lead_li20si3p3s23cl/mace_600K.traj\n\n",
+        "files": [
+          {
+            "path": "~/AI4SSB/project2_mlip_md/data/traj_lead_li20si3p3s23cl/mace_600K.traj",
+            "expanded": "/home/svu/demo_user/AI4SSB/project2_mlip_md/data/traj_lead_li20si3p3s23cl/mace_600K.traj",
+            "exists": true,
+            "size": 8812456,
+            "mtime": "2026-07-07T02:24:12Z"
+          },
+          {
+            "path": "~/AI4SSB/project2_mlip_md/data/md_runs_lead_li20si3p3s23cl.json",
+            "expanded": "/home/svu/demo_user/AI4SSB/project2_mlip_md/data/md_runs_lead_li20si3p3s23cl.json",
+            "exists": false,
+            "size": null,
+            "mtime": null
+          }
+        ],
+        "stage": {
+          "label": "Trajectory growing",
+          "progress": 55,
+          "health": "ok"
+        },
+        "walltime_seconds": 86400,
+        "elapsed_seconds": 2165,
+        "remaining_seconds": 84235
+      }
+    ],
+    "cluster": {
+      "available": true,
+      "gpu_total": 82,
+      "gpu_used": 52,
+      "gpu_free": 30,
+      "gpu_nodes_online": 41,
+      "gpu_nodes_offline": 9,
+      "gpu_running": 50,
+      "gpu_queued": 15,
+      "gpu_held": 1,
+      "population": {
+        "all_jobs_total": 247,
+        "all_jobs_running": 194,
+        "all_jobs_queued": 53,
+        "all_running_users": 28,
+        "all_queued_users": 11,
+        "gpu_jobs_running": 50,
+        "gpu_jobs_queued": 15,
+        "gpu_running_users": 9,
+        "gpu_queued_users": 5
+      },
+      "user_balance": {
+        "available": true,
+        "needs_login": false,
+        "balance": 750.0,
+        "total": 1000.0,
+        "unit": "GPU-hours"
+      },
+      "user_slots": {
+        "batch_gpu": {
+          "running": 0,
+          "queued": 0,
+          "max_run": 4,
+          "free": 4,
+          "max_ngpus": 2,
+          "max_walltime_h": 168
+        },
+        "gpu": {
+          "running": 2,
+          "queued": 0,
+          "max_run": 2,
+          "free": 0,
+          "max_ngpus": 2,
+          "max_walltime_h": 48
+        },
+        "interactive_gpu": {
+          "running": 0,
+          "queued": 0,
+          "max_run": null,
+          "free": null,
+          "max_ngpus": 2,
+          "max_walltime_h": 12
+        }
+      }
+    }
+  },
+  "nscc": {
+    "mode": "demo",
+    "conn": {
+      "host": "aspire2.nscc.sg",
+      "reachable": true,
+      "ssh": "demo",
+      "hostname": "aspire2-login-1",
+      "remote_user": "demo_user",
+      "error": null
+    },
+    "summary": {
+      "running": 2,
+      "queued": 1,
+      "completed": 0
+    },
+    "jobs": [
+      {
+        "id": "2841577",
+        "short_id": "2841577",
+        "name": "mace_ft_a100",
+        "state": "RUNNING",
+        "state_label": "running",
+        "queue": "normal",
+        "elapsed": "2:14:31",
+        "timelimit": "24:00:00",
+        "reason": null,
+        "node_list": "asp2-gpu-0142",
+        "gres": "gpu:a100:4",
+        "gpu_count": 4,
+        "nnodes": 1,
+        "elapsed_seconds": 8071,
+        "walltime_seconds": 86400,
+        "remaining_seconds": 78329,
+        "user": null,
+        "time_use": "2:14:31",
+        "variables": {},
+        "profile": {
+          "project": "NSCC",
+          "kind": "SLURM job",
+          "root": "~/"
+        },
+        "stage": {
+          "label": "SLURM running",
+          "progress": 50,
+          "health": "ok"
+        },
+        "log_tail": "",
+        "files": [],
+        "output_path": null,
+        "resource_list": {
+          "walltime": "24:00:00"
+        },
+        "resources_used": {
+          "walltime": "2:14:31"
+        }
+      },
+      {
+        "id": "2841590",
+        "short_id": "2841590",
+        "name": "li6ps5cl_md_800K",
+        "state": "RUNNING",
+        "state_label": "running",
+        "queue": "normal",
+        "elapsed": "0:41:08",
+        "timelimit": "12:00:00",
+        "reason": null,
+        "node_list": "asp2-gpu-0157",
+        "gres": "gpu:a100:2",
+        "gpu_count": 2,
+        "nnodes": 1,
+        "elapsed_seconds": 2468,
+        "walltime_seconds": 43200,
+        "remaining_seconds": 40732,
+        "user": null,
+        "time_use": "0:41:08",
+        "variables": {},
+        "profile": {
+          "project": "NSCC",
+          "kind": "SLURM job",
+          "root": "~/"
+        },
+        "stage": {
+          "label": "SLURM running",
+          "progress": 50,
+          "health": "ok"
+        },
+        "log_tail": "",
+        "files": [],
+        "output_path": null,
+        "resource_list": {
+          "walltime": "12:00:00"
+        },
+        "resources_used": {
+          "walltime": "0:41:08"
+        }
+      },
+      {
+        "id": "2841612",
+        "short_id": "2841612",
+        "name": "dft_label_batch7",
+        "state": "PENDING",
+        "state_label": "queued",
+        "queue": "normal",
+        "elapsed": "0:00",
+        "timelimit": "8:00:00",
+        "reason": "Resources",
+        "node_list": null,
+        "gres": "gpu:a100:4",
+        "gpu_count": 4,
+        "nnodes": 1,
+        "elapsed_seconds": 0,
+        "walltime_seconds": 28800,
+        "remaining_seconds": 28800,
+        "user": null,
+        "time_use": "0:00",
+        "variables": {},
+        "profile": {
+          "project": "NSCC",
+          "kind": "SLURM job",
+          "root": "~/"
+        },
+        "stage": {
+          "label": "SLURM queued",
+          "progress": 5,
+          "health": "ok"
+        },
+        "log_tail": "",
+        "files": [],
+        "output_path": null,
+        "resource_list": {
+          "walltime": "8:00:00"
+        },
+        "resources_used": {
+          "walltime": "0:00"
+        }
+      }
+    ],
+    "cluster": {
+      "available": true,
+      "gpu_total": 64,
+      "gpu_used": 6,
+      "gpu_free": 58,
+      "gpu_nodes_online": 16,
+      "gpu_nodes_offline": 2,
+      "gpu_running": 2,
+      "gpu_queued": 1,
+      "gpu_held": 0,
+      "user_balance": {
+        "available": true,
+        "balance": 4657.5,
+        "total": 5000.0,
+        "unit": "GPU-hours"
+      },
+      "user_slots": {}
+    }
+  },
+  "_demo": {
+    "generated_by": "scripts/bake_demo.py",
+    "generated_at": "2026-07-14T10:00:29Z",
+    "source": "fixtures/ (anonymised)",
+    "history": {
+      "vanda": {
+        "1215079": [
+          {
+            "captured_at": "2026-07-14T10:00:29Z",
+            "state": "running",
+            "stage": "Scoring candidates",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:50:29Z",
+            "state": "running",
+            "stage": "Scoring candidates",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:40:29Z",
+            "state": "running",
+            "stage": "Stage A: MatterGen",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:30:29Z",
+            "state": "running",
+            "stage": "Stage A: MatterGen",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:20:29Z",
+            "state": "running",
+            "stage": "GPU visible",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:10:29Z",
+            "state": "running",
+            "stage": "Running",
+            "health": "ok"
+          }
+        ],
+        "1218362": [
+          {
+            "captured_at": "2026-07-14T10:00:29Z",
+            "state": "running",
+            "stage": "Trajectory growing",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:50:29Z",
+            "state": "running",
+            "stage": "Trajectory growing",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:40:29Z",
+            "state": "running",
+            "stage": "Trajectory growing",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:30:29Z",
+            "state": "running",
+            "stage": "GPU visible, MD running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:20:29Z",
+            "state": "running",
+            "stage": "Running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:10:29Z",
+            "state": "running",
+            "stage": "Running",
+            "health": "ok"
+          }
+        ]
+      },
+      "nscc": {
+        "2841577": [
+          {
+            "captured_at": "2026-07-14T10:00:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:50:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:40:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:30:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:20:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:10:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          }
+        ],
+        "2841590": [
+          {
+            "captured_at": "2026-07-14T10:00:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:50:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:40:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:30:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:20:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:10:29Z",
+            "state": "running",
+            "stage": "SLURM running",
+            "health": "ok"
+          }
+        ],
+        "2841612": [
+          {
+            "captured_at": "2026-07-14T10:00:29Z",
+            "state": "queued",
+            "stage": "SLURM queued",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:50:29Z",
+            "state": "queued",
+            "stage": "SLURM queued",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:40:29Z",
+            "state": "queued",
+            "stage": "SLURM queued",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:30:29Z",
+            "state": "queued",
+            "stage": "SLURM queued",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:20:29Z",
+            "state": "queued",
+            "stage": "SLURM queued",
+            "health": "ok"
+          },
+          {
+            "captured_at": "2026-07-14T09:10:29Z",
+            "state": "queued",
+            "stage": "SLURM queued",
+            "health": "ok"
+          }
+        ]
+      }
+    }
+  }
+}

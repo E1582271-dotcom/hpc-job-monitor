@@ -1,0 +1,24 @@
+[
+  {
+    "path": "~/AI4SSB/project3_generative/data/generated/manifest.csv",
+    "expanded": "/home/svu/demo_user/AI4SSB/project3_generative/data/generated/manifest.csv",
+    "exists": true,
+    "size": 2450,
+    "mtime": "2026-07-07T02:20:00Z"
+  },
+  {
+    "path": "~/AI4SSB/project3_generative/data/screened.csv",
+    "expanded": "/home/svu/demo_user/AI4SSB/project3_generative/data/screened.csv",
+    "exists": false,
+    "size": null,
+    "mtime": null
+  },
+  {
+    "path": "~/AI4SSB/project3_generative/data/p3_runs.json",
+    "expanded": "/home/svu/demo_user/AI4SSB/project3_generative/data/p3_runs.json",
+    "exists": false,
+    "size": null,
+    "mtime": null
+  }
+]
+

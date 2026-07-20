@@ -1,0 +1,1859 @@
+:root {
+  color-scheme: light;
+
+  /* ── Apple system colours ────────────────────────────────────────────────
+     Semantic first; the old hue-named tokens below are thin aliases so the
+     ~40 existing var(--teal) call sites keep working unchanged. */
+  --ok:     #34C759;   /* systemGreen  */
+  --warn:   #FF9500;   /* systemOrange */
+  --bad:    #FF3B30;   /* systemRed    */
+  --info:   #0071E3;   /* Apple.com link blue (dark mode: #2997FF) */
+  --accent: #5856D6;   /* systemIndigo */
+
+  --teal:   var(--info);   /* brand/UI accent */
+  --amber:  var(--warn);
+  --red:    var(--bad);
+  --blue:   var(--info);
+  --violet: var(--accent);
+
+  /* ── Grouped backgrounds (macOS System Settings) ─────────────────────── */
+  --bg:          #F5F5F7;             /* Apple.com section grey — the page   */
+  --surface:     #FFFFFF;
+  --panel:       #FFFFFF;             /* secondary — a card face             */
+  --panel-soft:  #F5F5F7;             /* tertiary  — a well inside a card    */
+  --ink:         #1D1D1F;             /* Apple.com text — near-black, never pure */
+  --muted:       #6E6E73;             /* secondary text                      */
+  --faint:       #86868B;             /* tertiary text / placeholders        */
+  --line:        #D2D2D7;             /* separator (table rows, topbar rule) */
+  --line-strong: #C7C7CC;             /* strong separator / track fills      */
+
+  /* Tinted fills for status badges — Apple tints at low alpha, not pastels. */
+  --green-soft:  rgba(52,199,89,.14);
+  --blue-soft:   rgba(0,113,227,.12);
+  --amber-soft:  rgba(255,149,0,.16);
+  --red-soft:    rgba(255,59,48,.13);
+
+  /* ── Concentric radius scale ─────────────────────────────────────────────
+     Inner radius = outer radius − padding, floored at 4px. Apple is strict
+     about this; mismatched nesting is what makes corners look "off". */
+  --r-card:  18px;   /* a tile sitting on the page      */
+  --r-sub:   14px;   /* a tile nested inside another    */
+  --r-ctl:   12px;   /* square-ish controls, focus ring */
+  --r-inner: 10px;   /* a well inside a tile            */
+  --r-chip:   4px;
+  --r-full: 999px;   /* pills, tracks, dots             */
+
+  /* ── One elevation level ─────────────────────────────────────────────────
+     Cards carry NO shadow — a white face on the grouped background plus a
+     hairline is how System Settings separates them. This is reserved for the
+     one genuinely floating element, the sticky demo banner. */
+  --elev-float: 0 4px 16px rgba(0,0,0,.10), 0 12px 32px rgba(0,0,0,.08);
+
+  /* The single vibrancy recipe. Only sticky/floating chrome uses it. */
+  --material: saturate(180%) blur(20px);
+
+  /* Control fills (Apple systemFill): alpha, so they read on the grey page
+     AND on white tiles alike. One step denser on hover. */
+  --fill:       rgba(120,120,128,.12);
+  --fill-hover: rgba(120,120,128,.20);
+
+  /* ── Motion ──────────────────────────────────────────────────────────────
+     Built-in CSS easings are too weak; these are the strong curves. Never
+     ease-in on UI -- it starts slow and delays the moment the user is
+     watching. Enter/exit -> out, on-screen movement -> in-out, colour -> ease,
+     constant progress -> linear.
+     This is a monitoring dashboard, so the register is crisp and fast: every
+     duration stays at or under the 300ms UI ceiling. */
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --dur-press:  140ms;   /* press feedback            */
+  --dur-hover:  150ms;   /* hover / colour change     */
+  --dur-ui:     200ms;   /* small state changes       */
+  --dur-move:   260ms;   /* meters, bars, on-screen movement */
+
+  /* ── Density scale ───────────────────────────────────────────────────────
+     Every vertical rhythm value routes through these four. Changing one here
+     re-tunes the whole page; the dark-mode and NSCC theme blocks override
+     colours only, so density stays theme-independent by construction. */
+  --band-gap:  10px;   /* between the stacked top-level bands (.app grid gap) */
+  --card-pad:  12px;   /* inside a card / widget */
+  --stack-gap:  8px;   /* between elements within a card */
+  --head-gap:  14px;   /* above an h3 / .log-header section label */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Keyboard focus — the stylesheet previously had no :focus-visible anywhere,
+   so keyboard users had no visible target. Apple rings, offset from the box. */
+:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+  border-radius: var(--r-ctl);
+}
+
+button:focus-visible,
+.chip:focus-visible,
+.icon-btn:focus-visible,
+.copy-btn:focus-visible,
+.cluster-tab:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+tbody tr:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: -2px;
+}
+
+html {
+  min-width: 320px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app {
+  width: min(1500px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 18px 0 24px;
+  /* Grid owns the spacing between bands. Children must NOT carry margin-top --
+     a hidden banner would otherwise leave its margin behind as a phantom gap. */
+  display: grid;
+  /* minmax(0, 1fr), not the implicit `auto`: an auto track grows to fit its
+     widest child, so a wide table or a min-width dock item would push the
+     whole page past the viewport and cause horizontal scroll on narrow screens. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--band-gap);
+  align-content: start;
+}
+
+.topbar,
+.panel-heading,
+.refresh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar {
+  padding: 2px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── Cluster tab bar ───────────────────────────────────────────────────────── */
+
+.cluster-tabs {
+  /* Apple.com-style picker: no track chrome at all — the tabs are pills
+     floating on the page grey, and the active one is a white thumb. A track
+     box would just be another tile fighting the tiles below it. */
+  display: flex;
+  gap: 4px;
+  margin: 0;
+}
+
+.cluster-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font: 600 13px/1 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: var(--muted);
+  border-radius: var(--r-full);
+  transition: color var(--dur-hover) ease, border-color var(--dur-hover) ease,
+              background var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.cluster-tab:hover {
+  color: var(--ink);
+}
+
+.cluster-tab.active {
+  /* White thumb on the grey page. The micro-shadow is control chrome (a
+     segmented thumb), not tile elevation -- the no-shadow rule is for tiles. */
+  color: var(--teal);
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgba(0,0,0,.10);
+}
+
+.cluster-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  flex-shrink: 0;
+  transition: background var(--dur-hover) ease;
+}
+
+.cluster-tab.active .cluster-dot {
+  background: var(--teal);
+}
+
+.cluster-badge {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: var(--r-full);
+  background: var(--faint);
+  color: #fff;
+  min-width: 18px;
+  text-align: center;
+  transition: background var(--dur-hover) ease;
+}
+
+.cluster-tab .cluster-badge {
+  background: var(--line-strong);
+  color: var(--muted);
+}
+
+.cluster-tab.active .cluster-badge {
+  background: var(--teal);
+  color: #fff;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 27px;
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+
+h2 {
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+h3 {
+  margin-top: var(--head-gap);
+  margin-bottom: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+
+.brand {
+  min-width: 0;
+  position: relative;
+  padding-left: 18px;
+}
+
+.brand::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 4px;
+  border-radius: var(--r-full);
+  background: var(--info);
+}
+
+.subtitle {
+  margin-top: 5px;
+  max-width: 660px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.eyebrow,
+.label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+
+button {
+  min-height: 34px;
+  border: none;
+  background: var(--fill);
+  color: var(--ink);
+  border-radius: var(--r-full);
+  padding: 6px 13px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: none;
+  transition: border-color var(--dur-hover) ease, color var(--dur-hover) ease,
+              background var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
+}
+
+button:hover {
+  color: var(--info);
+  background: var(--fill-hover);
+  box-shadow: none;
+}
+
+/* Press feedback. The stylesheet had no :active state anywhere, so pressing
+   anything felt dead -- feedback only arrived on release, via :hover. Apple's
+   rule is to respond on pointer-DOWN. Subtle scale (0.97) on a fast ease-out. */
+button:active:not(:disabled),
+.icon-btn:active,
+.copy-btn:active,
+.chip:active:not(:disabled),
+.cluster-tab:active {
+  transform: scale(0.97);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.dock-item:active,
+tbody tr:active {
+  transform: scale(0.995);   /* large targets need far less travel */
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+/* Hover motion is gated: touch devices fire a false :hover on tap, which would
+   leave an element stuck in its hover state after the finger lifts. */
+@media (hover: hover) and (pointer: fine) {
+  .dock-item:hover {
+    background: var(--panel-soft);
+  }
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button-icon {
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-left-color: transparent;
+  border-radius: 50%;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-full);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.pill.neutral {
+  color: var(--muted);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.pill.ok {
+  color: var(--ok);
+  background: var(--green-soft);
+  border-color: var(--green-soft);
+}
+
+.pill.bad {
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: var(--red-soft);
+}
+
+.jobs-panel,
+.detail-panel {
+  background: var(--panel);
+  border-radius: var(--r-card);
+}
+
+.jobs-panel > *,
+.detail-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.control-center {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr .9fr;
+  gap: 12px;
+}
+
+.glass-widget {
+  padding: var(--card-pad);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-widget > * {
+  position: relative;
+  z-index: 1;
+}
+
+.widget-copy h2 {
+  margin-top: 5px;
+  font-size: 18px;
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.widget-sub,
+.widget-foot {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.widget-sub {
+  margin-top: 7px;
+}
+
+.widget-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.resource-widget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;   /* tracks .resource-ring width */
+  align-items: center;
+  gap: 16px;
+}
+
+.resource-widget .widget-foot {
+  grid-column: 1 / -1;
+}
+
+.resource-ring {
+  --resource-load: 0%;
+  width: 76px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(circle at center, var(--panel) 0 54%, transparent 55%),
+    conic-gradient(var(--teal) var(--resource-load), var(--panel-soft) 0);
+}
+
+.queue-widget {
+  display: flex;
+  flex-direction: column;
+}
+
+.queue-meter {
+  height: 12px;
+  margin-top: auto;
+  border-radius: var(--r-full);
+  background: var(--panel-soft);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(19,38,59,.1);
+}
+
+.queue-meter span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--info), var(--warn));
+  transition: width var(--dur-move) var(--ease-out);
+}
+
+.queue-chips,
+.signal-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.queue-chips span,
+.signal-pills span {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.queue-chips strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* .queue-chips span is a type+class selector, which outranks the UA sheet's
+   [hidden] rule — without this, the held chip would stay visible. */
+.queue-chips span[hidden] { display: none; }
+
+.signal-pills span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.signal-pills .ok { color: var(--ok); border-color: var(--green-soft); background: rgba(226,242,238,.72); }
+.signal-pills .warn { color: var(--amber); border-color: var(--amber-soft); background: rgba(247,235,207,.72); }
+.signal-pills .bad { color: var(--red); border-color: var(--red-soft); background: rgba(247,227,224,.72); }
+
+.cadence-widget {
+  display: flex;
+  flex-direction: column;
+}
+
+.cadence-bars {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  gap: 5px;
+  height: 44px;
+  margin-top: auto;
+}
+
+.cadence-bars span {
+  display: block;
+  border-radius: var(--r-full);
+  background: var(--info);
+  opacity: .55;
+}
+
+.cadence-bars span:nth-child(1) { height: 34%; }
+.cadence-bars span:nth-child(2) { height: 62%; }
+.cadence-bars span:nth-child(3) { height: 48%; }
+.cadence-bars span:nth-child(4) { height: 78%; }
+.cadence-bars span:nth-child(5) { height: 54%; }
+
+.task-dock {
+  padding: 8px 12px 9px;
+  border-radius: var(--r-card);
+  background: var(--panel);
+}
+
+.dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.dock-head span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dock-track {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.dock-item {
+  min-width: 176px;
+  min-height: 46px;
+  padding: 7px 11px;
+  border-radius: var(--r-sub);
+  background: var(--panel-soft);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  grid-template-rows: 1fr 5px;
+  align-items: center;
+  gap: 8px;
+}
+
+.dock-item.active {
+  border-color: var(--green-soft);
+  box-shadow: 0 10px 22px var(--green-soft);
+}
+
+.dock-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.dock-item.running .dock-led { background: var(--ok); }
+.dock-item.queued .dock-led { background: var(--amber); }
+.dock-item.completed .dock-led,
+.dock-item.finished .dock-led { background: var(--blue); }
+
+.dock-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+
+.dock-copy strong {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-copy span {
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-progress {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--panel-soft);
+  overflow: hidden;
+}
+
+.dock-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+}
+
+.dock-empty {
+  width: 100%;
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--r-inner);
+  background: var(--panel-soft);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(380px, 0.88fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.jobs-panel,
+.detail-panel {
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.detail-panel {
+  position: sticky;
+  top: 10px;
+}
+
+#job-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: var(--stack-gap);
+  border-radius: var(--r-inner);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: var(--panel);
+}
+
+th,
+td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+th {
+  color: var(--faint);
+  background: var(--panel-soft);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+th:nth-child(1),
+td:nth-child(1) {
+  width: 18%;
+}
+
+th:nth-child(2),
+td:nth-child(2) {
+  width: 18%;
+}
+
+th:nth-child(3),
+td:nth-child(3) {
+  width: 12%;
+}
+
+th:nth-child(5),
+td:nth-child(5) {
+  width: 12%;
+}
+
+th:nth-child(6),
+td:nth-child(6) {
+  width: 16%;
+}
+
+tbody tr {
+  cursor: pointer;
+  transition: background var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover { background: var(--panel-soft); }
+
+tbody tr.selected { background: var(--blue-soft); }
+
+.job-id {
+  font-weight: 600;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.subtext {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.state {
+  display: inline-flex;
+  min-width: 76px;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: var(--r-full);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.state.running {
+  color: var(--ok);
+  background: var(--green-soft);
+}
+
+.state.queued {
+  color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.state.attention,
+.state.held {
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+.state.completed {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.progress {
+  height: 11px;
+  background: var(--panel-soft);
+  border-radius: var(--r-full);
+  overflow: hidden;
+  margin-bottom: 4px;
+  box-shadow: inset 0 1px 2px rgba(19,38,59,.08);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--teal);
+}
+
+.progress-pct {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  min-height: 278px;
+  margin-top: 14px;
+  padding: 26px;
+  border-radius: var(--r-inner);
+  background: var(--panel-soft);
+  text-align: center;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.empty-state h3 {
+  margin: 12px 0 6px;
+  color: var(--ink);
+  font-size: 16px;
+  text-transform: none;
+}
+
+.empty-state p {
+  max-width: 430px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.empty-mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 47%, var(--line-strong) 47% 53%, transparent 53%),
+    linear-gradient(transparent 47%, var(--line-strong) 47% 53%, transparent 53%),
+    var(--surface);
+  border: 1px solid var(--line);
+}
+
+.meta-list {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr);
+  gap: 9px 12px;
+  margin: var(--stack-gap) 0 0;
+  padding: 13px;
+  border-radius: var(--r-inner);
+  background: var(--panel-soft);
+}
+
+.meta-list dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.meta-list dd {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.file-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.file-list li {
+  border-radius: var(--r-inner);
+  padding: 10px 11px;
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.file-list .exists {
+  color: var(--ok);
+  border-color: rgba(15, 127, 114, 0.35);
+  background: var(--green-soft);
+}
+
+pre {
+  min-height: 160px;
+  max-height: 520px;
+  overflow: auto;
+  margin: 0;
+  padding: 15px;
+  border-radius: var(--r-inner);
+  border: none;
+  background: #1C1C1E;
+  color: #e8edf1;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1180px) {
+  .cluster-bar {
+    gap: 18px 0;
+  }
+
+  .cluster-divider {
+    display: none;
+  }
+
+  #cluster-gpu-item {
+    min-width: 100%;
+    padding-right: 0;
+  }
+
+  .cluster-item {
+    min-width: 200px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .control-center {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .content {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .app {
+    width: min(100% - 20px, 1440px);
+    padding-top: 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .refresh {
+    width: 100%;
+  }
+
+  .control-center {
+    grid-template-columns: 1fr;
+  }
+
+  .resource-widget {
+    grid-template-columns: minmax(0, 1fr) 82px;
+  }
+
+  .resource-ring {
+    width: 82px;
+    font-size: 18px;
+  }
+
+  .task-dock {
+    padding: 9px;
+  }
+
+  .dock-track {
+    gap: 7px;
+  }
+
+  .dock-item {
+    min-width: 164px;
+  }
+
+  .jobs-panel,
+  .detail-panel {
+    padding: 14px;
+  }
+
+  /* GPU-column overrides for this breakpoint live in the cluster-bar section
+     further down (search "max-width: 720px" again) -- they were duplicated here
+     verbatim, and the later copy won. */
+
+  th,
+  td {
+    min-width: 0;
+  }
+
+  table {
+    min-width: 760px;
+  }
+}
+
+/* ── GPU cell grid (signature element) ──────────────────────────────────── */
+
+.gpu-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: var(--stack-gap);
+  max-width: 560px;
+}
+
+.gpu-cell {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.gpu-cell-used {
+  background: var(--teal);
+  opacity: 0.16;
+}
+
+.gpu-cell-free {
+  background: var(--ok);
+  opacity: 1;
+}
+
+/* Entry, first paint only. Was scale(0.3) on an overshoot curve: nothing in the
+   physical world appears from nothing, so entries start at 0.94 rather than
+   near-zero, and the bounce is gone -- overshoot belongs to motion the user
+   themselves flung, not to a passive data load. Opacity is left to the
+   free/used class so the colour can transition on later refreshes. */
+@keyframes cell-pop {
+  /* No `to` frame on purpose: with only a `from`, the browser interpolates
+     toward the element's own computed style, so each cell lands on the opacity
+     its free/used class specifies (1 or 0.16) without JS having to inject it. */
+  from { opacity: 0; transform: scale(0.94); }
+}
+
+.gpu-cell {
+  animation: cell-pop var(--dur-ui) var(--ease-out) backwards;
+  transition: background var(--dur-move) ease, opacity var(--dur-move) ease;
+}
+
+/* ── Cluster status bar ─────────────────────────────────────────────────── */
+
+.cluster-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: var(--card-pad) 22px;
+  background: var(--panel);
+  border-radius: var(--r-card);
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+
+.cluster-item {
+  flex: 1;
+  min-width: 140px;
+  padding: 0 16px;
+  position: relative;
+  z-index: 1;
+}
+
+#cluster-gpu-item {
+  flex: 2.05;
+  min-width: 420px;
+}
+
+#cluster-gpu-item .label {
+  font-size: 15px;
+  line-height: 1.2;
+  color: #8495A9;
+}
+
+#cluster-gpu-item .label #gpu-label {
+  color: #26394E;
+  font-weight: 700;
+}
+
+.cluster-item:first-child {
+  padding-left: 0;
+}
+
+.cluster-item:last-child {
+  padding-right: 0;
+}
+
+.cluster-divider {
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line), transparent);
+  margin: 2px 0;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.cluster-gpu-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: var(--stack-gap);
+}
+
+.gpu-track {
+  flex: 1;
+  height: 16px;
+  background: var(--panel-soft);
+  border-radius: var(--r-full);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(19,38,59,.13);
+}
+
+.gpu-fill {
+  height: 100%;
+  width: 0;
+  background: var(--teal);
+  border-radius: var(--r-full);
+  transition: width var(--dur-move) var(--ease-out);
+}
+
+.gpu-fill.warn {
+  background: var(--amber);
+}
+
+.gpu-fill.danger {
+  background: var(--red);
+}
+
+.gpu-label {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0E1B2D;
+  white-space: nowrap;
+  min-width: 112px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cluster-sub {
+  margin-top: var(--stack-gap);
+  color: var(--faint);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cluster-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 9px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cluster-stat:first-of-type {
+  margin-top: var(--stack-gap);
+}
+
+.cluster-stat strong {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cluster-offline { color: var(--faint); }
+
+@media (max-width: 720px) {
+  .cluster-bar {
+    gap: 12px;
+    padding: 14px;
+  }
+  .cluster-divider { display: none; }
+  .cluster-item { padding: 0; min-width: 120px; }
+  #cluster-gpu-item { min-width: 100%; }
+  #cluster-gpu-item .label { font-size: 16px; }
+  .gpu-cells { gap: 3px; max-width: 100%; }
+  .gpu-cell { width: 10px; height: 10px; }
+  .cluster-gpu-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .gpu-label {
+    min-width: 0;
+    text-align: left;
+    font-size: 18px;
+  }
+}
+
+/* ── Spinning animation ─────────────────────────────────────────────────── */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+button:disabled .button-icon {
+  animation: spin 0.7s linear infinite;
+}
+
+/* ── Countdown timer ────────────────────────────────────────────────────── */
+
+.countdown {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 52px;
+}
+
+.countdown-bar {
+  width: 48px;
+  height: 3px;
+  background: var(--line);
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+
+.countdown-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--teal);
+  border-radius: var(--r-full);
+  transition: width var(--dur-ui) linear;
+}
+
+.countdown-fill.warn {
+  background: var(--amber);
+}
+
+.countdown-num {
+  font-size: 11px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ── Icon-only button (theme toggle) ────────────────────────────────────── */
+
+.icon-btn {
+  min-height: 38px;
+  width: 38px;
+  padding: 0;
+  font-size: 16px;
+  border: none;
+  background: var(--fill);
+  color: var(--ink);
+  border-radius: var(--r-full);   /* 38px square -> circle */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  background: var(--fill-hover);
+  color: var(--blue);
+}
+
+/* Entry for everything JS toggles with [hidden]. These previously snapped into
+   existence: an element appearing with no transition reads as broken, and these
+   are occasional (a banner, an empty state), not something seen 100x a day, so
+   they earn an animation. @starting-style gives the enter state without JS.
+   Exit stays instant -- exits should be faster than entrances, and [hidden]
+   flipping to display:none is as fast as it gets. */
+.demo-banner,
+.attention-banner,
+.empty-state,
+.detail-time-bar {
+  transition: opacity var(--dur-ui) var(--ease-out),
+              transform var(--dur-ui) var(--ease-out);
+}
+
+@starting-style {
+  .demo-banner,
+  .attention-banner {
+    opacity: 0;
+    transform: translateY(-4px);   /* banners drop in from the edge they hug */
+  }
+
+  .empty-state,
+  .detail-time-bar {
+    opacity: 0;
+    transform: scale(0.98);        /* never from scale(0) -- 0.98 keeps it real */
+  }
+}
+
+/* ── Attention banner ───────────────────────────────────────────────────── */
+
+/* Pulses an ::after ring's opacity rather than the banner's box-shadow.
+   box-shadow animation repaints every frame forever; opacity on a separate
+   layer is composited. Kept because it marks a job needing attention, but it
+   now runs a bounded 6 iterations -- an indefinite pulse on a dashboard that
+   stays open all day is noise, and WCAG requires anything auto-animating past
+   5 s to be stoppable. */
+@keyframes attention-pulse {
+  0%, 100% { opacity: 0; }
+  50%      { opacity: 1; }
+}
+
+/* Static-demo notice (GitHub Pages). Violet, not amber — amber belongs to the
+   attention banner, and a demo notice must never read as an alert. Uses theme
+   tokens, so dark mode comes for free from the [data-theme="dark"] cascade. */
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--violet);
+  border-radius: var(--r-card);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: var(--elev-float);
+}
+
+.demo-banner[hidden] {
+  display: none;
+}
+
+.demo-banner p {
+  margin: 0;
+}
+
+.demo-badge {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--r-chip);
+  background: var(--violet);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.attention-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--amber-soft);
+  border: 1px solid rgba(255,149,0,.32);
+  border-radius: var(--r-card);
+  color: var(--amber);
+  font-size: 12.5px;
+  font-weight: 600;
+  position: relative;
+  animation: none;
+}
+
+.attention-banner::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 4px var(--amber-soft);
+  pointer-events: none;
+  opacity: 0;
+  animation: attention-pulse 2.4s var(--ease-in-out) 6;
+}
+
+/* Reduced motion means fewer and gentler animations, not none: colour and
+   opacity transitions still aid comprehension, so only movement is dropped. */
+@media (prefers-reduced-motion: reduce) {
+  .attention-banner::after { animation: none; opacity: 1; }
+  .gpu-cell { animation: none; }
+
+  /* keep the affordance, remove the travel */
+  button:active:not(:disabled),
+  .icon-btn:active,
+  .copy-btn:active,
+  .chip:active:not(:disabled),
+  .cluster-tab:active,
+  .dock-item:active,
+  tbody tr:active {
+    transform: none;
+  }
+}
+
+.attention-banner[hidden] {
+  display: none;
+}
+
+/* ── Filter chips ───────────────────────────────────────────────────────── */
+
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: var(--stack-gap);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: none;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 28px;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.chip.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.chip:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.chip-count {
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 15px;
+  padding: 0 3px;
+  background: rgba(0, 0, 0, 0.10);
+  border-radius: var(--r-full);
+  font-size: 10px;
+}
+
+.chip.active .chip-count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ── Log header (title + copy button row) ───────────────────────────────── */
+
+.log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--head-gap);
+  margin-bottom: 8px;
+}
+
+.log-header h3 {
+  margin: 0;
+}
+
+.copy-btn {
+  min-height: 26px;
+  padding: 3px 9px;
+  border: none;
+  background: var(--fill);
+  color: var(--muted);
+  border-radius: var(--r-full);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+}
+
+.copy-btn:hover {
+  background: var(--fill-hover);
+  color: var(--blue);
+}
+
+/* ── Log syntax highlighting ────────────────────────────────────────────── */
+
+.log-tag    { color: var(--faint); }
+.log-gpu    { color: #0fb37c; font-weight: 600; }
+.log-info   { color: var(--blue); }
+.log-screen { color: var(--violet); }
+.log-error  { color: var(--red); font-weight: 600; }
+.log-step   { color: var(--amber); }
+
+/* ── User job-slot quota ────────────────────────────────────────────────── */
+
+.user-slots {
+  margin-top: 7px;
+  display: grid;
+  gap: 5px;
+}
+
+.slot-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;   /* narrow columns clipped this row against .cluster-bar's
+                        overflow: hidden; wrapping drops the badge to line two
+                        instead of silently cutting it off */
+  gap: 8px;
+  font-size: 12px;
+}
+
+.slot-name {
+  color: var(--muted);
+  width: 100px;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.slot-pips {
+  display: flex;
+  gap: 3px;
+}
+
+.slot-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.slot-pip.used   { background: var(--teal); }
+.slot-pip.queued { background: var(--amber); }
+
+.slot-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.slot-count.full { color: var(--amber); }
+
+.slot-gpu-badge {
+  font-size: 10px;
+  color: var(--faint);
+  background: var(--panel-soft);
+  border: none;
+  border-radius: var(--r-chip);
+  padding: 1px 4px;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+.slot-summary {
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.balance-hint {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--amber);
+}
+
+.balance-hint[hidden] { display: none; }
+
+.balance-hint code {
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  background: rgba(166, 106, 0, 0.12);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+/* ── Detail time bar (walltime progress) ────────────────────────────────── */
+
+.detail-time-bar {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: var(--r-inner);
+  background: var(--panel-soft);
+}
+
+.detail-time-bar[hidden] { display: none; }
+
+.dt-track {
+  height: 6px;
+  background: var(--line);
+  border-radius: var(--r-full);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.dt-fill {
+  height: 100%;
+  background: var(--teal);
+  border-radius: var(--r-full);
+  transition: width var(--dur-move) var(--ease-out);
+}
+
+.dt-fill.warn   { background: var(--amber); }
+.dt-fill.danger { background: var(--red); }
+.dt-fill.completed { background: var(--blue); }
+
+.dt-labels {
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dt-remaining { color: var(--faint); }
+
+/* ── History timeline ───────────────────────────────────────────────────── */
+
+.history-list {
+  max-height: 180px;
+  overflow-y: auto;
+  border-radius: var(--r-inner);
+  background: var(--panel-soft);
+  padding: 4px 0;
+}
+
+.history-empty {
+  font-size: 12px;
+  color: var(--faint);
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.history-item {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.history-item.running .history-dot { background: var(--ok); }
+.history-item.queued  .history-dot { background: var(--amber); }
+.history-item.held    .history-dot { background: var(--red); }
+
+.history-time {
+  color: var(--faint);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  min-width: 58px;
+  font-size: 11px;
+}
+
+.history-stage {
+  color: var(--ink);
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.history-warn {
+  color: var(--amber);
+  margin-left: 4px;
+}
+
+/* ── Dark mode ──────────────────────────────────────────────────────────── */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Status colours keep their dark system variants — brighter than light mode
+     so they hold saturation against black. The brand blue however follows
+     Apple.com dark (#2997FF), not iOS dark. */
+  --ok:     #30D158;
+  --warn:   #FF9F0A;
+  --bad:    #FF453A;
+  --info:   #2997FF;
+  --accent: #5E5CE6;
+
+  /* Apple.com dark: pure black page, #1D1D1F tiles — surfaces get LIGHTER
+     as they rise, the inverse of light mode. */
+  --bg:          #000000;
+  --surface:     #1D1D1F;
+  --panel:       #1D1D1F;
+  --panel-soft:  #2C2C2E;
+  --ink:         #F5F5F7;
+  --muted:       #A1A1A6;
+  --faint:       #6E6E73;
+  --line:        #424245;
+  --line-strong: #545458;
+
+  --fill:        rgba(120,120,128,.24);
+  --fill-hover:  rgba(120,120,128,.32);
+
+  --green-soft:  rgba(48,209,88,.18);
+  --blue-soft:   rgba(41,151,255,.20);
+  --amber-soft:  rgba(255,159,10,.20);
+  --red-soft:    rgba(255,69,58,.18);
+
+  --elev-float:  0 4px 16px rgba(0,0,0,.45), 0 12px 32px rgba(0,0,0,.40);
+}
+
+[data-theme="dark"] body {
+  background: var(--bg);
+}
+
+/* Dark: every surface is a token now, so these only cover the handful of
+   places that need a different *relationship* rather than a different value. */
+[data-theme="dark"] .cluster-tabs,
+[data-theme="dark"] .glass-widget,
+[data-theme="dark"] .task-dock,
+[data-theme="dark"] .cluster-bar {
+  background: var(--panel);
+}
+
+[data-theme="dark"] .cluster-tab.active {
+  background: var(--panel-soft);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] th          { background: var(--panel-soft); }
+[data-theme="dark"] table       { background: var(--panel); }
+[data-theme="dark"] tbody tr:hover   { background: var(--panel-soft); }
+[data-theme="dark"] tbody tr.selected { background: var(--blue-soft); }
+
+[data-theme="dark"] .table-wrap,
+[data-theme="dark"] .meta-list,
+[data-theme="dark"] .file-list li,
+[data-theme="dark"] .detail-time-bar,
+[data-theme="dark"] .dock-empty,
+[data-theme="dark"] .dock-item,
+[data-theme="dark"] .history-list {
+  background: var(--panel-soft);
+}
+
+[data-theme="dark"] .resource-ring {
+  background:
+    radial-gradient(circle at center, var(--panel) 0 54%, transparent 55%),
+    conic-gradient(var(--info) var(--resource-load), var(--line-strong) 0);
+}
+
+[data-theme="dark"] .queue-meter,
+[data-theme="dark"] .dock-progress,
+[data-theme="dark"] .gpu-track,
+[data-theme="dark"] .progress,
+[data-theme="dark"] .dt-track {
+  background: var(--line-strong);
+}
+
+[data-theme="dark"] .queue-chips span,
+[data-theme="dark"] .signal-pills span {
+  background: var(--panel-soft);
+}
+
+[data-theme="dark"] #cluster-gpu-item .label { color: var(--muted); }
+[data-theme="dark"] #cluster-gpu-item .label #gpu-label,
+[data-theme="dark"] .gpu-label { color: var(--ink); }
+
+/* The log stays the darkest surface on the page, below even the page ground. */
+[data-theme="dark"] pre {
+  background: #0A0A0C;
+  color: rgba(235,235,245,.80);
+}
+
+[data-theme="dark"] .chip.active {
+  background: var(--info);
+  border-color: var(--info);
+}
+
+[data-theme="dark"] .log-gpu    { color: #30D158; }
+[data-theme="dark"] .log-info   { color: #0A84FF; }
+[data-theme="dark"] .log-screen { color: #BF5AF2; }
+[data-theme="dark"] .log-error  { color: #FF453A; }
+[data-theme="dark"] .log-step   { color: #FF9F0A; }
+[data-theme="dark"] .slot-gpu-badge { background: var(--panel-soft); }
+
+/* ── NSCC cluster theme (indigo) ─────────────────────────────────────────── */
+/*    Overrides --teal and --green-soft on <html data-cluster="nscc">.       */
+/*    All teal-derived colours (borders, fills, badges, route nodes…)        */
+/*    cascade automatically without touching individual rules.               */
+
+[data-cluster="nscc"] {
+  --teal:       var(--accent);          /* Apple systemIndigo #5856D6 */
+  --green-soft: rgba(88,86,214,.12);
+}
+
+[data-cluster="nscc"][data-theme="dark"] {
+  --green-soft: rgba(94,92,230,.18);    /* --accent flips to #5E5CE6 via dark block */
+}
+
+/* Smooth the colour switch on elements where a transition adds value.       */
+/* GPU cells are re-rendered fresh each tick, so they don't need this.       */
+.cluster-tab,
+.cluster-dot,
+.cluster-badge,
+.gpu-fill,
+.dt-fill,
+.slot-pip,
+.history-dot {
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+
+@media (max-width: 480px) {
+  .filter-bar { gap: 5px; }
+  .chip { font-size: 11px; padding: 3px 8px; }
+}

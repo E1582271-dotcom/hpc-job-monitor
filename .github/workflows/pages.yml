@@ -1,0 +1,56 @@
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # PRs get the test + PII gate, but never deploy (see the deploy job's `if`).
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # No pip install: the backend is stdlib-only by design.
+
+      # tests/ has no __init__.py, so `-t tests` is required — a plain
+      # `discover -s tests` fails with "Start directory is not importable".
+      - name: Unit tests (parsers must still agree with the anonymised fixtures)
+        run: python3 -m unittest discover -s tests -t tests
+
+      - name: Bake demo.json from the real _demo_status() code path
+        run: python3 scripts/bake_demo.py --out frontend/demo.json
+
+      - name: Fail the deploy if any identifying data leaked into the payload
+        run: python3 scripts/bake_demo.py --check
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend        # artifact root == site root, so index.html resolves
+
+  deploy:
+    needs: build
+    # A PR from a fork can't hold the Pages id-token anyway; skipping is explicit.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-cluster="vanda">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HPC Job Monitor</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <p class="eyebrow">Local read-only dashboard</p>
+          <h1 id="page-title">NUS Vanda Monitor</h1>
+          <p class="subtitle" id="page-subtitle">stdct-login-01 / PBS</p>
+        </div>
+        <div class="refresh">
+          <span id="mode-pill" class="pill neutral">loading</span>
+          <span id="countdown" class="countdown" aria-live="polite">
+            <span class="countdown-bar"><span class="countdown-fill"></span></span>
+            <span class="countdown-num">--</span>
+          </span>
+          <button id="theme-toggle" type="button" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+          <button id="refresh-button" type="button" aria-label="Refresh status" title="Refresh (r)">
+            <span class="button-icon" aria-hidden="true"></span>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <nav class="cluster-tabs" role="tablist" aria-label="Cluster">
+        <button class="cluster-tab active" data-cluster="vanda" role="tab" aria-selected="true">
+          <span class="cluster-dot"></span>
+          Vanda <span class="cluster-badge" id="tab-vanda-count">0</span>
+        </button>
+        <button class="cluster-tab" data-cluster="nscc" role="tab" aria-selected="false">
+          <span class="cluster-dot"></span>
+          NSCC <span class="cluster-badge" id="tab-nscc-count">0</span>
+        </button>
+      </nav>
+
+      <!-- Static-demo notice. Deliberately NOT the attention banner below:
+           updateAttentionBanner() and renderOffline() both overwrite that one. -->
+      <div id="demo-banner" class="demo-banner" hidden>
+        <span class="demo-badge">DEMO</span>
+        <p>
+          <strong>Static demo — not live cluster data.</strong>
+          Anonymised fixture snapshot from <time id="demo-captured-at">--</time>; nothing is connected.
+          The real dashboard runs on your own machine and SSHes into NUS Vanda (PBS) and NSCC Aspire&nbsp;2 (SLURM).
+          <a href="https://github.com/E1582271-dotcom/hpc-job-monitor#readme" rel="noopener">How it works →</a>
+        </p>
+      </div>
+
+      <div id="attention-banner" class="attention-banner" hidden>
+        <span aria-hidden="true">⚠</span>
+        <span id="attention-message">Job needs attention</span>
+      </div>
+
+      <section class="control-center" aria-label="Live control center">
+        <article class="glass-widget resource-widget">
+          <div class="widget-copy">
+            <p class="label">Cluster load</p>
+            <h2 id="resource-free">-- free</h2>
+            <p id="resource-total" class="widget-sub">Waiting for GPU telemetry</p>
+          </div>
+          <div class="resource-ring" id="resource-ring" aria-label="GPU load">
+            <span id="resource-load">--</span>
+          </div>
+          <div class="widget-foot">
+            <span id="resource-used">-- in use</span>
+            <span id="resource-health">read only</span>
+          </div>
+        </article>
+
+        <article class="glass-widget queue-widget">
+          <div class="widget-copy">
+            <p class="label">Queue pressure</p>
+            <h2 id="queue-pressure-title">--</h2>
+            <p id="queue-pressure-detail" class="widget-sub">GPU queue status</p>
+          </div>
+          <div class="queue-meter" aria-label="Queue pressure">
+            <span id="queue-pressure-fill"></span>
+          </div>
+          <div class="queue-chips">
+            <span><strong id="queue-gpu-running">--</strong> running</span>
+            <span><strong id="queue-all-waiting">--</strong> all queues</span>
+            <span><strong id="queue-waiting-users">--</strong> waiting users</span>
+            <span id="queue-held-chip" hidden><strong id="queue-held">--</strong> held</span>
+          </div>
+        </article>
+
+        <article class="glass-widget signal-widget">
+          <div class="widget-copy">
+            <p class="label">Connection</p>
+            <h2 id="signal-title">Checking</h2>
+            <p id="signal-detail" class="widget-sub">WiFi / route / SSH / scheduler</p>
+          </div>
+          <div class="signal-pills" aria-label="Connection indicators">
+            <span id="signal-wifi">WiFi</span>
+            <span id="signal-route">VPN</span>
+            <span id="signal-ssh">SSH</span>
+            <span id="signal-scheduler">PBS</span>
+          </div>
+        </article>
+
+        <article class="glass-widget cadence-widget">
+          <div class="widget-copy">
+            <p class="label">Refresh cadence</p>
+            <h2 id="cadence-title">--</h2>
+            <p id="cadence-detail" class="widget-sub">Local read-only probe</p>
+          </div>
+          <div class="cadence-bars" aria-label="Refresh cadence">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </article>
+      </section>
+
+      <section class="task-dock" id="task-dock" aria-label="Active job dock">
+        <div class="dock-head">
+          <p class="label">Job dock</p>
+          <span id="dock-count">0 active</span>
+        </div>
+        <div class="dock-track" id="dock-track"></div>
+      </section>
+
+      <section class="cluster-bar" id="cluster-bar" aria-label="Cluster status">
+        <div class="cluster-item" id="cluster-gpu-item">
+          <p class="label"><span id="gpu-model">A40</span> GPUs — <span id="gpu-label">--</span> free</p>
+          <div class="gpu-cells" id="gpu-cells" aria-label="GPU availability grid"></div>
+          <p id="gpu-detail" class="cluster-sub">Vanda stdct</p>
+        </div>
+        <div class="cluster-divider"></div>
+        <div class="cluster-item">
+          <p class="label">Node Status</p>
+          <p class="cluster-stat"><strong id="cluster-online">--</strong> <span>online</span></p>
+          <p class="cluster-stat cluster-offline"><strong id="cluster-offline">--</strong> <span>offline</span></p>
+        </div>
+        <div class="cluster-divider"></div>
+        <div class="cluster-item">
+          <p class="label">My Job Quota</p>
+          <div id="user-slots" class="user-slots"></div>
+        </div>
+        <div class="cluster-divider"></div>
+        <div class="cluster-item" id="balance-item">
+          <p class="label">GPU Hour Balance</p>
+          <div class="cluster-gpu-row" id="balance-bar-row">
+            <div class="gpu-track" role="progressbar" aria-label="GPU hours remaining">
+              <div class="gpu-fill" id="balance-fill"></div>
+            </div>
+            <span id="balance-label" class="gpu-label">-- h</span>
+          </div>
+          <p id="balance-detail" class="cluster-sub">NUS student free allocation</p>
+          <p id="balance-hint" class="balance-hint" hidden>
+            Run <code>setup_amgr_keychain.command</code> to enable
+          </p>
+        </div>
+      </section>
+
+      <section class="content">
+        <div class="jobs-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PBS queue</p>
+              <h2>Jobs</h2>
+            </div>
+            <p id="job-note">No data yet</p>
+          </div>
+
+          <div class="filter-bar" id="filter-bar" role="toolbar" aria-label="Filter jobs">
+            <button class="chip active" data-filter="all">All <span class="chip-count">0</span></button>
+            <button class="chip" data-filter="running">Running <span class="chip-count">0</span></button>
+            <button class="chip" data-filter="queued">Queued <span class="chip-count">0</span></button>
+            <button class="chip" data-filter="completed">Completed <span class="chip-count">0</span></button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Job</th>
+                  <th>Project</th>
+                  <th>State</th>
+                  <th>Stage</th>
+                  <th>Elapsed</th>
+                  <th>Progress</th>
+                </tr>
+              </thead>
+              <tbody id="jobs-body"></tbody>
+            </table>
+          </div>
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-mark"></div>
+            <h3>No Active Jobs</h3>
+            <p>No running or queued jobs returned by PBS.</p>
+          </div>
+        </div>
+
+        <aside class="detail-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">selected job</p>
+              <h2 id="detail-title">No job selected</h2>
+            </div>
+          </div>
+          <dl id="detail-meta" class="meta-list"></dl>
+          <div id="detail-time-bar" class="detail-time-bar" hidden>
+            <div class="dt-track" role="progressbar" aria-label="Walltime used">
+              <div class="dt-fill" id="dt-fill"></div>
+            </div>
+            <div class="dt-labels">
+              <span id="dt-elapsed">--</span>
+              <span id="dt-remaining" class="dt-remaining">--</span>
+            </div>
+          </div>
+          <h3>Files</h3>
+          <ul id="detail-files" class="file-list"></ul>
+          <div class="log-header">
+            <h3>Recent log</h3>
+            <button id="copy-log-btn" class="copy-btn" type="button" title="Copy log to clipboard">⧉ Copy</button>
+          </div>
+          <pre id="detail-log">Select a job to inspect its PBS log tail.</pre>
+          <h3>History</h3>
+          <div id="detail-history" class="history-list">
+            <p class="history-empty">Select a job to view its history.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

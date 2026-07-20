@@ -1,0 +1,3 @@
+2841577|mace_ft_a100|RUNNING|2:14:31|24:00:00|normal|asp2-gpu-0142|gpu:a100:4|1
+2841590|li6ps5cl_md_800K|RUNNING|0:41:08|12:00:00|normal|asp2-gpu-0157|gpu:a100:2|1
+2841612|dft_label_batch7|PENDING|0:00|8:00:00|normal|Resources|gpu:a100:4|1

@@ -1,0 +1,7 @@
+[pbs] host=cn-011 start=Tue Jul  7 10:44:03 +08 2026
+[pbs] LEAD=li20si3p3s23cl TEMPS=600 STEPS=150000 EQUILIB=10000
+[gpu] True NVIDIA A40
+[02] cell: Cl4Li80P12S92Si12  200 atoms  a=10.224 A  (lead_li20si3p3s23cl.cif)
+[02] === mace ===  loading potential (first run downloads weights) ...
+[02] mace @ 600 K -> data/traj_lead_li20si3p3s23cl/mace_600K.traj
+

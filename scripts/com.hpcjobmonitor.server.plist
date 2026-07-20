@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  LaunchAgent template. __REPO_DIR__ and __HOME__ are placeholders: substitute
+  them before installing, or launchd will fail to start the job. See the
+  "Run it as a background service" section of README.md.
+
+      sed -e "s|__REPO_DIR__|$PWD|g" -e "s|__HOME__|$HOME|g" \
+          scripts/com.hpcjobmonitor.server.plist \
+          > ~/Library/LaunchAgents/com.hpcjobmonitor.server.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.hpcjobmonitor.server</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>backend/server.py</string>
+        <string>--host</string>
+        <string>127.0.0.1</string>
+        <string>--port</string>
+        <string>18899</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO_DIR__</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/hpc-job-monitor.out.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/hpc-job-monitor.err.log</string>
+</dict>
+</plist>

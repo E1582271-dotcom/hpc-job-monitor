@@ -1,0 +1,5 @@
+Job id            Name             User              Time Use S Queue
+----------------  ---------------- ----------------  -------- - -----
+1215079.vanda     p3_invdesign     demo_user          01:14:22 R gpu
+1218362.vanda     w11_li20si3p_600 demo_user          00:36:05 R gpu
+

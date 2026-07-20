@@ -1,0 +1,17 @@
+[
+  {
+    "path": "~/AI4SSB/project2_mlip_md/data/traj_lead_li20si3p3s23cl/mace_600K.traj",
+    "expanded": "/home/svu/demo_user/AI4SSB/project2_mlip_md/data/traj_lead_li20si3p3s23cl/mace_600K.traj",
+    "exists": true,
+    "size": 8812456,
+    "mtime": "2026-07-07T02:24:12Z"
+  },
+  {
+    "path": "~/AI4SSB/project2_mlip_md/data/md_runs_lead_li20si3p3s23cl.json",
+    "expanded": "/home/svu/demo_user/AI4SSB/project2_mlip_md/data/md_runs_lead_li20si3p3s23cl.json",
+    "exists": false,
+    "size": null,
+    "mtime": null
+  }
+]
+

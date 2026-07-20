@@ -1,0 +1,10 @@
+Job Id: 1218362.vanda
+    Job_Name = w11_li20si3p_600
+    Job_Owner = demo_user@vanda
+    job_state = R
+    queue = gpu
+    resources_used.walltime = 00:36:05
+    Resource_List.walltime = 24:00:00
+    Output_Path = vanda:/home/svu/demo_user/AI4SSB/project2_mlip_md/w11_li20si3p_600.o1218362
+    Variable_List = LEAD=li20si3p3s23cl,TEMPS=600,STEPS=150000,EQUILIB=10000
+

@@ -1,0 +1,8 @@
+[pbs] host=cn-001 start=Tue Jul  7 10:12:08 +08 2026
+[pbs] BATCH=16 NBATCH=4 CHEMSYS=Li-P-S EHULL=0.1 TOP=5
+[gpu] True NVIDIA A40
+[pbs] === stage A: MatterGen generate ===
+[gen] copied MatterGen output -> /home/svu/demo_user/AI4SSB/project3_generative/data/mattergen_run
+[pbs] === stage B: MACE screen + project-1 score + rank ===
+[screen] 61 candidates, calc=mace, ehull cutoff 0.1 eV/atom
+

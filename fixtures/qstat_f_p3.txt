@@ -1,0 +1,10 @@
+Job Id: 1215079.vanda
+    Job_Name = p3_invdesign
+    Job_Owner = demo_user@vanda
+    job_state = R
+    queue = gpu
+    resources_used.walltime = 01:14:22
+    Resource_List.walltime = 04:00:00
+    Output_Path = vanda:/home/svu/demo_user/AI4SSB/project3_generative/p3_invdesign.o1215079
+    Variable_List = BATCH=16,NBATCH=4,EHULL=0.1,TOP=5,CHEMSYS=Li-P-S
+
